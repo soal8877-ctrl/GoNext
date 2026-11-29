@@ -2,49 +2,53 @@
 
 Документ для передачи контекста между чатами Cursor. Детали требований и плана — в [PROJECT.md](./PROJECT.md) и [PLAN.md](./PLAN.md). Границы MVP — в [MVP-SCOPE.md](./MVP-SCOPE.md).
 
-**Обновлено:** 2026-11-27 (этап 9, MVP 0–9 закрыт).
+**Обновлено:** 2026-11-29 (сверено с репозиторием и диалогом; MVP + пост-MVP настройки).
 
 ---
 
 ## Кратко о проекте
 
-**GoNext** — офлайн мобильное приложение «Дневник туриста» (React Native, Expo SDK 58, Expo Router, React Native Paper 6 alpha, локальный SQLite). Рабочая папка: `c:\Cursor\GoNext`.
+**GoNext** — офлайн мобильное приложение «Дневник туриста» (React Native, Expo SDK **~58.1**, Expo Router, React Native Paper 6 alpha, expo-sqlite, i18next). Рабочая папка: `c:\Cursor\GoNext`.
 
-Язык UI: русский. Коммиты — по-русски. Команды в PowerShell. Перед завершением задач: `npx tsc --noEmit`, `npx expo lint`.
+Заказчик: **Алексей**. Язык общения и UI по умолчанию: **русский** (доступен **English** в настройках). Коммиты — по-русски, **только по запросу**. Команды — **PowerShell**. Перед завершением задач: `npm run verify` (или `npx tsc --noEmit` + `npx expo lint`).
 
 ---
 
 ## Текущая задача и этап PLAN.md
 
-- **MVP (этапы 0–9):** закрыт по коду и автопроверке **2026-11-27**. Дальнейшая работа — этап 10+ по запросу.
-- Сквозной чеклист на телефоне: [ACCEPTANCE.md](./ACCEPTANCE.md) (галочки опционально).
-- **Этапы 3–6** приняты пользователем на телефоне (Expo Go), **2026-11-26**.
-- **PLAN.md** в шапке (про «демо Home») **устарела** — ориентироваться на этот файл и `src/app/`.
+| Область | Статус |
+|---------|--------|
+| **PLAN.md этапы 0–9 (MVP)** | Закрыты (код + документация). Сквозной чеклист на телефоне — [ACCEPTANCE.md](./ACCEPTANCE.md), галочки опционально. |
+| **PLAN.md этап 10** | Не начат; фичи из PROJECT.md §7 — только по запросу (PDF, бэкап, синхронизация и т.д.). |
+| **После MVP (без номера этапа)** | Реализовано: тема светлая/тёмная, фон на экранах, 10 primary-цветов Paper, **i18n ru/en**, настройки **формата координат** (DD/DMS, точка/запятая). Новых задач от пользователя в конце сессии не задано. |
+
+**Фокус для нового чата по умолчанию:** багфиксы, доработки по запросу, этап 10+; **не** переписывать этапы 0–2 и ядро БД без явной просьбы.
 
 ---
 
-## Выполнено
+## Выполнено (сводка)
 
-| Этап | Статус | Кратко |
-|------|--------|--------|
-| 0 | Готово | [MVP-SCOPE.md](./MVP-SCOPE.md) |
-| 1 | Готово | Меню GoNext, маршруты, `ScreenShell`, все основные экраны заведены |
-| 2 | Готово | `expo-sqlite`, миграция v1, репозитории, `DatabaseProvider` |
-| 3 | Готово (приёмка в Expo Go) | `places/index`, `form`, `[id]`; координаты **одним полем**; «На карте»; FAB с учётом safe area |
-| 4 | Готово (приёмка в Expo Go) | `trips/index`, `form`, `[id]` — маршрут, текущая поездка, заметки визита |
-| 5 | Готово (приёмка в Expo Go) | `/next-place` — текущая поездка, навигатор, отметка посещения |
-| 6 | Готово (приёмка в Expo Go) | `PhotoGallery`, галерея и камера на телефоне **работают** (подтвердил пользователь 2026-11-26) |
-| 7 | Готово | Фразы **утверждены заказчиком 2026-11-27**; `/phrases`, `MVP-SCOPE.md` |
-| 8 | Готово | `settings.tsx` (List), `ScreenLoading`/`ScreenEmpty`, ActivityIndicator в `DatabaseProvider` |
-| 9 | Готово | [ACCEPTANCE.md](./ACCEPTANCE.md), `npm run verify`, expo-doctor; README/FOR_ME |
+### MVP (этапы 0–9)
+
+См. таблицу в предыдущих версиях; кратко: меню, места, поездки, следующее место, фото, 10 фраз (утверждены **2026-11-27**), настройки, SQLite, приёмка 3–6 на Expo Go (**2026-11-26**).
+
+### После MVP (2026-11-28 — 2026-11-29)
+
+| Функция | Где |
+|---------|-----|
+| Светлая / тёмная тема Paper + StatusBar | `src/theme/ThemePreferenceContext.tsx`, AsyncStorage `@gonext/themeMode` |
+| Фон `gonext-bg.png` | Только **светлая** тема, `ScreenShell` + лёгкая белая подложка |
+| Основной цвет (10 кружков) | `primaryColorPresets.ts`, `buildPaperTheme.ts`, `ThemePrimaryColorPicker.tsx`, `@gonext/primaryColorId` |
+| i18n ru / en | `src/i18n/*`, `i18next` + `react-i18next`, `@gonext/language`, `I18nBootstrap` в `_layout` |
+| Координаты в настройках | DD vs **DMS** (только показ), десятичная **точка/запятая** (ввод); БД — всегда decimal; `CoordinatePreferencesProvider`, `utils/coordinates.ts` |
 
 ---
 
-## Осталось (MVP)
+## Осталось / не в scope
 
-**Нет.** Этапы 0–9 закрыты. Этап 10 и фичи из PROJECT.md §7 — вне текущей поставки.
-
-Заглушек в основных экранах **нет**. Сброс БД в настройках не реализован (осознанно для MVP); в `settings` указано, как очистить данные в Expo Go.
+- **MVP:** по плану — ничего обязательного; опционально — галочки [ACCEPTANCE.md](./ACCEPTANCE.md) на устройстве.
+- **Настройки без реализации:** сброс БД, бэкап/восстановление, экспорт PDF — осознанно вне MVP (в settings есть пояснение про очистку через Expo Go).
+- **Этап 10** (PROJECT.md §7): по запросу.
 
 ---
 
@@ -52,88 +56,80 @@
 
 | Область | Пути |
 |---------|------|
-| Маршруты | `src/app/` (`index`, `places/*`, `trips/*`, `next-place`, `phrases`, `settings`, `_layout.tsx`) |
-| БД | `src/db/migrate.ts`, `constants.ts`, `rows.ts`, `json.ts` |
-| Репозитории | `src/repositories/places.ts`, `trips.ts`, `tripPlaces.ts` |
-| Фото | `src/photos/storage.ts`, `picker.ts`; `src/components/PhotoGallery.tsx` |
-| SQLite / web | `src/components/DatabaseProvider.tsx` |
-| Типы | `src/types/entities.ts` |
-| UI | `src/components/ScreenShell.tsx`, `ScreenStatus.tsx`, `RootNavigator.tsx` |
-| Утилиты | `src/utils/coordinates.ts`, `maps.ts`, `dates.ts` |
-| Фразы | `src/constants/travelPhrases.ts`, `src/constants/screen.ts` |
-| Metro (web) | `metro.config.js` |
-| Конфиг | `app.json` (плагины: router, icons, splash, sqlite, **image-picker**) |
-| Заметки пользователя | [FOR_ME.md](./FOR_ME.md) |
-| Приёмка MVP | [ACCEPTANCE.md](./ACCEPTANCE.md) |
+| Маршруты | `src/app/` |
+| Корневой layout (порядок провайдеров) | `src/app/_layout.tsx` → `I18nBootstrap` → `AppThemeProvider` → `CoordinatePreferencesProvider` → `DatabaseProvider` |
+| i18n | `src/i18n/index.ts`, `locales/ru.ts`, `locales/en.ts`, `useAppLanguage.ts` |
+| Тема и цвет | `src/theme/ThemePreferenceContext.tsx`, `buildPaperTheme.ts`, `primaryColorPresets.ts` |
+| Координаты (логика + prefs) | `src/utils/coordinates.ts`, `src/coordinates/CoordinatePreferencesContext.tsx` |
+| UI оболочка | `src/components/ScreenShell.tsx`, `ScreenStatus.tsx`, `ThemePrimaryColorPicker.tsx` |
+| БД / данные | `src/db/`, `src/repositories/` |
+| Фото | `src/photos/`, `PhotoGallery.tsx` |
+| Документация | [README.md](./README.md), [FOR_ME.md](./FOR_ME.md), [ACCEPTANCE.md](./ACCEPTANCE.md) |
 
-**Фон:** `assets/backgrounds/gonext-bg.png` — **в UI не подключён**.
+**Фон:** `assets/backgrounds/gonext-bg.png` — **подключён** в светлой теме через `ScreenShell`.
 
 ---
 
 ## Технические решения (актуальные)
 
-- Навигация: один `Stack`, `headerShown: false`, `ScreenShell` + Paper `Appbar`.
-- SQLite: `DatabaseProvider` с **`useSuspense`**, на web — отложенная инициализация (`document`); `PaperProvider` **снаружи** `DatabaseProvider`.
-- **Web:** из `app.json` убран `"web.output": "server"` (SSR ломал Paper/SQLite). Для отладки web — `metro.config.js` (wasm + COOP/COEP).
-- Координаты: в БД `latitude`/`longitude`; в форме **одна строка** `широта, долгота` (`parseOptionalCoordinatePair`).
-- Карты: `openPlaceOnMap` — на web всегда HTTPS Google Maps; `openPlaceInNavigator` для маршрута.
-- Фото: относительные пути в `photos_json`; файлы в `documentDirectory` + `gonext-photos/{places|trip-visits}/{id}/`; копирование с **fallback base64** для Android `content://`.
-- FAB: `fabBottomInset` / `listBottomInsetForFab` в `screen.ts` (+ запас **48dp** на Android, если safe area = 0).
-- Paper v6: `Button` — `tonal`/`filled`; `TextInput` — `variant="outlined"`.
-- Туннель (ПК и телефон в разных сетях): `npx expo start --tunnel ngrok --clear` (`@expo/ngrok` в devDependencies).
-- Пакеты SDK 58 (пример): `expo ~58.1.0`, `expo-sqlite ~58.0.18`, `expo-image-picker`, `expo-file-system`.
-- Проверка репозитория: `npm run verify` (`tsc` + `expo lint`).
+- **Paper v6:** темы `LightTheme` / `DarkTheme` + кастомный `primary` из пресетов.
+- **SQLite:** `DatabaseProvider` + `useSuspense`; web — F5 при OPFS после Fast Refresh.
+- **Координаты:** ввод — одна строка; парсинг принимает `.` и `,` в числах; при десятичной **запятой** пару lat/lon разделяют **`;`** (пример в плейсхолдере); **DMS только отображение** на карточке места и «Следующее место»; карта/навигатор — числа из БД.
+- **Выражения:** контент EN/RU фиксирован в `travelPhrases.ts`; порядок строк на экране зависит от языка UI.
+- **Проверки:** `npm run verify`, `npx expo-doctor`.
+- **Туннель:** `npx expo start --tunnel ngrok --clear` ([FOR_ME.md](./FOR_ME.md)).
 
 ---
 
-## Требования пользователя (из диалога)
+## Требования пользователя
 
-- Русский язык; PowerShell; коммиты **только по запросу**.
-- Разные сети ПК/телефона → **ngrok-туннель**.
-- **Expo Go:** сканер QR часто даёт «scan failed» → **ручной URL** из строки `Metro:` в терминале или QR с `http://localhost:8081` на ПК.
-- USB-вариант: `npx expo start --localhost --clear` + `adb reverse tcp:8081 tcp:8081`, в Expo Go: `exp://127.0.0.1:8081`.
-- Пользователь **Алексей**; актуальный UI — меню **GoNext**, не демо-Home.
-
----
-
-## Известные проблемы и нерешённое
-
-1. **ExpoSQLite** в Expo Go на Android — в старых сессиях; после `expo install --fix` статус на устройстве **не зафиксирован**. Запас: dev build (EAS).
-2. **Web SQLite:** Fast Refresh → OPFS `createSyncAccessHandle` — **F5**; экран ошибки с «Обновить страницу».
-3. **QR в Expo Go:** предпочитать ручной `exps://…` или QR с веб-страницы Metro.
-4. Плагин `expo-image-picker` в `app.json` — для **своей** сборки; в **Expo Go** права настраиваются для приложения **Expo Go**.
-5. **Фото на web** в MVP не поддерживается (подсказка в picker); целевая платформа — телефон.
+- Русский язык ответов; PowerShell в примерах команд.
+- ПК и телефон в разных сетях → ngrok-туннель.
+- Expo Go: QR часто ломается → ручной `exps://…` из Metro.
+- Коммиты **только по запросу**.
+- `npx expo install` для нативных/Expo-пакетов.
 
 ---
 
-## Противоречия / что сверить
+## Известные проблемы
 
-- Галочки ручного прогона в [ACCEPTANCE.md](./ACCEPTANCE.md) — по желанию заказчика (подсистемы уже приняты в этапах 3–6).
+1. **eslint** в `src/i18n/index.ts` — предупреждения `import/no-named-as-default-member` (не блокирует сборку).
+2. Web: фото не поддерживаются; SQLite — полное обновление страницы при сбоях OPFS.
+3. Права камеры/галереи в **Expo Go** — для приложения Expo Go, не GoNext.
+4. Статус `expo-sqlite` на Android после обновлений Expo — при сбоях рассмотреть dev build (EAS).
+
+---
+
+## Противечия / сверить при сомнении
+
+- [PLAN.md](./PLAN.md) детализирует этапы 0–9; **не** описывает i18n, тему, координаты — смотреть код и этот handoff.
+- [PROJECT.md](./PROJECT.md) §6 координаты описаны абстрактно; фактическая модель — decimal в БД + настройки отображения.
 
 ---
 
 ## Конкретный следующий шаг
 
-1. Демо / использование MVP; при багах — точечные правки.
-2. По запросу: этап 10 (PDF, бэкап, …), `gonext-bg.png` в UI, EAS dev build.
-3. Опционально: отметить чеклист в [ACCEPTANCE.md](./ACCEPTANCE.md) после прогона на телефоне.
+1. Принять задачу от пользователя (баг, этап 10, новая настройка) **или** прогнать [ACCEPTANCE.md](./ACCEPTANCE.md) на телефоне при необходимости.
+2. Перед PR/завершением: `npm run verify`, при изменении зависимостей — `npx expo-doctor`.
+3. Не трогать MVP-ядро без запроса; при новых строках UI — **ru.ts** и **en.ts**.
 
 ---
 
 ## PROMPT FOR NEW CURSOR CHAT
 
 ```text
-Ты продолжаешь проект GoNext (c:\Cursor\GoNext) — офлайн «Дневник туриста» на Expo SDK 58, Expo Router, React Native Paper 6, expo-sqlite.
+Ты продолжаешь проект GoNext (c:\Cursor\GoNext) — офлайн «Дневник туриста» на Expo SDK ~58.1, Expo Router, React Native Paper 6, expo-sqlite, i18next (ru/en).
 
-Обязательно в начале работы:
-1. Прочитай AGENT_HANDOFF.md, PROJECT.md и PLAN.md (не доверяй устаревшей шапке PLAN.md про «демо Home»).
-2. Просмотри package.json, src/app/_layout.tsx, src/components/DatabaseProvider.tsx и экраны в src/app/.
-3. Учти AGENTS.md и пользовательские правила: русский язык, PowerShell, коммиты только по запросу, npx expo install для нативных пакетов, перед завершением — npx tsc --noEmit и npx expo lint.
+Перед любой работой:
+1. Прочитай AGENT_HANDOFF.md, PROJECT.md и PLAN.md (шапка PLAN про «демо Home» устарела; MVP 0–9 закрыт — статус в AGENT_HANDOFF).
+2. Просмотри package.json, src/app/_layout.tsx (цепочка провайдеров: I18nBootstrap → AppThemeProvider → CoordinatePreferencesProvider → DatabaseProvider), src/app/settings.tsx и затронутые экраны по задаче.
+3. Соблюдай AGENTS.md: npx expo install для нативных пакетов; перед завершением — npm run verify; коммиты только по запросу; ответы по-русски, команды в PowerShell.
 
 Контекст из handoff:
-- **MVP этапы 0–9 закрыты** (2026-11-27). Приёмка: ACCEPTANCE.md, verify: npm run verify.
-- Туннель: npx expo start --tunnel ngrok --clear; QR часто не работает — ручной Metro URL (exps://…).
-- Web: отладка UI; фото и целевой UX — телефон. assets/backgrounds/gonext-bg.png в UI не используется.
+- MVP (этапы 0–9) реализован; ACCEPTANCE.md — сквозной чеклист на телефоне.
+- Уже есть: светлая/тёмная тема, фон gonext-bg только в светлой теме, 10 primary-цветов, i18n ru/en (AsyncStorage @gonext/language), настройки координат (DD/DMS для показа, точка/запятая для ввода; БД — decimal).
+- Туннель: npx expo start --tunnel ngrok --clear; QR часто не работает — ручной exps:// из Metro.
+- Заказчик Алексей. Не переписывай этапы 0–2 и схему БД без явного запроса.
 
-Задача: по умолчанию — доработки по запросу (этап 10+), багфиксы; не переделывай ядро 0–2 без запроса; сверяй репозиторий.
+Задача: выполни то, что просит пользователь в этом чате; по умолчанию — точечные доработки и этап 10+ по запросу, без повторения закрытого MVP. Не выдумывай факты — сверяй репозиторий.
 ```
