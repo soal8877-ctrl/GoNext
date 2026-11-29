@@ -12,11 +12,13 @@ import { screenPadding } from '@/constants/screen';
 import { deletePhotoFileAsync } from '@/photos/storage';
 import { deletePlace, getPlaceById, updatePlace } from '@/repositories/places';
 import type { Place } from '@/types/entities';
-import { getCoordinates } from '@/utils/coordinates';
+import { useCoordinatePreferences } from '@/coordinates/CoordinatePreferencesContext';
+import { formatCoordinatesDisplayValue, getCoordinates } from '@/utils/coordinates';
 import { openPlaceOnMap } from '@/utils/maps';
 
 export default function PlaceDetailScreen() {
   const db = useSQLiteContext();
+  const coordPrefs = useCoordinatePreferences();
   const { t } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
   const placeId = Number(id);
@@ -112,7 +114,9 @@ export default function PlaceDetailScreen() {
           <Text variant="bodyLarge">{place.description || t('common.noDescription')}</Text>
           <Text variant="bodyMedium" style={styles.meta}>
             {coords
-              ? t('common.coordsLine', { lat: place.latitude, lon: place.longitude })
+              ? t('common.coordsLine', {
+                  coords: formatCoordinatesDisplayValue(coords.latitude, coords.longitude, coordPrefs),
+                })
               : t('common.coordsUnset')}
           </Text>
           <View style={styles.switchRow}>

@@ -8,8 +8,10 @@ import { useTranslation } from 'react-i18next';
 import { ScreenShell } from '@/components/ScreenShell';
 import { ScreenLoading } from '@/components/ScreenStatus';
 import { screenPadding } from '@/constants/screen';
+import { useCoordinatePreferences } from '@/coordinates/CoordinatePreferencesContext';
 import {
   formatCoordinatePairForInput,
+  getCoordinatePairPlaceholder,
   parseOptionalCoordinatePair,
 } from '@/utils/coordinates';
 import { addPlaceToTrip } from '@/repositories/tripPlaces';
@@ -18,6 +20,7 @@ import { createPlace, getPlaceById, updatePlace } from '@/repositories/places';
 export default function PlaceFormScreen() {
   const db = useSQLiteContext();
   const { t } = useTranslation();
+  const { decimalSeparator } = useCoordinatePreferences();
   const { id, tripId: tripIdParam } = useLocalSearchParams<{ id?: string; tripId?: string }>();
   const placeId = id ? Number(id) : null;
   const isEdit = placeId != null && Number.isFinite(placeId);
@@ -49,9 +52,9 @@ export default function PlaceFormScreen() {
     setDescription(place.description);
     setVisitLater(place.visitLater);
     setLiked(place.liked);
-    setCoordinatesText(formatCoordinatePairForInput(place.latitude, place.longitude));
+    setCoordinatesText(formatCoordinatePairForInput(place.latitude, place.longitude, decimalSeparator));
     setLoading(false);
-  }, [db, isEdit, placeId, t]);
+  }, [db, decimalSeparator, isEdit, placeId, t]);
 
   useFocusEffect(
     useCallback(() => {
@@ -67,7 +70,7 @@ export default function PlaceFormScreen() {
       return;
     }
 
-    const coords = parseOptionalCoordinatePair(coordinatesText);
+    const coords = parseOptionalCoordinatePair(coordinatesText, decimalSeparator);
     if (!coords.ok) {
       setFieldError(coords.message);
       return;
@@ -142,7 +145,7 @@ export default function PlaceFormScreen() {
               value={coordinatesText}
               onChangeText={setCoordinatesText}
               variant="outlined"
-              placeholder="55.744920, 37.604677"
+              placeholder={getCoordinatePairPlaceholder(decimalSeparator)}
               autoCapitalize="none"
               autoCorrect={false}
             />

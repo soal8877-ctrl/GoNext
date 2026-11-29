@@ -12,7 +12,8 @@ import { getPlaceById } from '@/repositories/places';
 import { getNextUnvisitedTripPlace, updateTripPlace } from '@/repositories/tripPlaces';
 import { getCurrentTrip } from '@/repositories/trips';
 import type { Place, Trip, TripPlace } from '@/types/entities';
-import { getCoordinates } from '@/utils/coordinates';
+import { useCoordinatePreferences } from '@/coordinates/CoordinatePreferencesContext';
+import { formatCoordinatesDisplayValue, getCoordinates } from '@/utils/coordinates';
 import { todayIsoDate } from '@/utils/dates';
 import { openPlaceInNavigator, openPlaceOnMap } from '@/utils/maps';
 
@@ -24,6 +25,7 @@ type NextStopState = {
 
 export default function NextPlaceScreen() {
   const db = useSQLiteContext();
+  const coordPrefs = useCoordinatePreferences();
   const { t } = useTranslation();
   const [loading, setLoading] = useState(true);
   const [noCurrentTrip, setNoCurrentTrip] = useState(false);
@@ -152,7 +154,13 @@ export default function NextPlaceScreen() {
           <Text variant="bodyLarge">{next.place.description || t('common.noDescription')}</Text>
           <Text variant="bodyMedium" style={styles.meta}>
             {nextCoords
-              ? t('common.coordsLine', { lat: next.place.latitude, lon: next.place.longitude })
+              ? t('common.coordsLine', {
+                  coords: formatCoordinatesDisplayValue(
+                    nextCoords.latitude,
+                    nextCoords.longitude,
+                    coordPrefs
+                  ),
+                })
               : t('common.coordsUnset')}
           </Text>
           <Button mode="tonal" icon="map" onPress={() => void openMap()}>

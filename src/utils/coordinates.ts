@@ -1,15 +1,27 @@
 import { translate } from '@/i18n';
+import type {
+  CoordinateDecimalSeparator,
+  CoordinateDisplayFormat,
+} from '@/coordinates/CoordinatePreferencesContext';
 
 export type CoordParseResult =
   | { ok: true; value: number | null }
   | { ok: false; message: string };
+
+export type CoordinatePairParseResult =
+  | { ok: true; latitude: number | null; longitude: number | null }
+  | { ok: false; message: string };
+
+function normalizeDecimalString(raw: string): string {
+  return raw.trim().replace(',', '.');
+}
 
 export function parseOptionalLatitude(input: string): CoordParseResult {
   const trimmed = input.trim();
   if (!trimmed) {
     return { ok: true, value: null };
   }
-  const value = Number(trimmed.replace(',', '.'));
+  const value = Number(normalizeDecimalString(trimmed));
   if (!Number.isFinite(value)) {
     return { ok: false, message: translate('validation.latitudeNaN') };
   }
@@ -24,7 +36,7 @@ export function parseOptionalLongitude(input: string): CoordParseResult {
   if (!trimmed) {
     return { ok: true, value: null };
   }
-  const value = Number(trimmed.replace(',', '.'));
+  const value = Number(normalizeDecimalString(trimmed));
   if (!Number.isFinite(value)) {
     return { ok: false, message: translate('validation.longitudeNaN') };
   }
@@ -41,36 +53,69 @@ function parseCoordinateComponent(raw: string): CoordComponentParseResult {
   if (!trimmed) {
     return { ok: false, message: translate('validation.coordsNeedTwo') };
   }
-  const normalized = trimmed.includes('.') ? trimmed : trimmed.replace(',', '.');
-  const value = Number(normalized);
+  const value = Number(normalizeDecimalString(trimmed));
   if (!Number.isFinite(value)) {
     return { ok: false, message: translate('validation.coordsNaN') };
   }
   return { ok: true, value };
 }
 
-export type CoordinatePairParseResult =
-  | { ok: true; latitude: number | null; longitude: number | null }
-  | { ok: false; message: string };
+function splitCoordinatePairInput(trimmed: string): string[] | null {
+  if (trimmed.includes(';') || trimmed.includes('|')) {
+    const delimiter = trimmed.includes(';') ? ';' : '|';
+    const parts = trimmed
+      .split(delimiter)
+      .map((p) => p.trim())
+      .filter(Boolean);
+    if (parts.length === 2) {
+      return parts;
+    }
+    return null;
+  }
 
-/** Парсит «широта, долгота» из одной строки (как в Google Maps: `55.744920, 37.604677`). */
-export function parseOptionalCoordinatePair(input: string): CoordinatePairParseResult {
+  if (trimmed.includes(',')) {
+    const commaParts = trimmed
+      .split(',')
+      .map((p) => p.trim())
+      .filter(Boolean);
+    if (commaParts.length === 2) {
+      return commaParts;
+    }
+    if (commaParts.length > 2) {
+      return null;
+    }
+  }
+
+  const spaceParts = trimmed.split(/[\s]+/).filter(Boolean);
+  if (spaceParts.length === 2) {
+    return spaceParts;
+  }
+
+  return null;
+}
+
+/** Парсит пару в десятичных градусах; в БД всегда числа. */
+export function parseOptionalCoordinatePair(
+  input: string,
+  decimalSeparator: CoordinateDecimalSeparator = 'dot'
+): CoordinatePairParseResult {
   const trimmed = input.trim();
   if (!trimmed) {
     return { ok: true, latitude: null, longitude: null };
   }
 
-  let parts: string[];
-  if (trimmed.includes(',')) {
-    parts = trimmed.split(',').map((p) => p.trim()).filter(Boolean);
-  } else {
-    parts = trimmed.split(/[\s;]+/).filter(Boolean);
-  }
-
-  if (parts.length !== 2) {
+  const parts = splitCoordinatePairInput(trimmed);
+  if (!parts) {
+    const exampleKey =
+      decimalSeparator === 'comma'
+        ? 'validation.coordsPairExampleComma'
+        : 'validation.coordsPairExampleDot';
     return {
       ok: false,
-      message: translate('validation.coordsPairExample'),
+      message:
+        trimmed.includes(',') && !trimmed.includes(';')
+          ? translate('validation.coordsPairSemicolon')
+          : translate(exampleKey),
     };
   }
 
@@ -93,14 +138,78 @@ export function parseOptionalCoordinatePair(input: string): CoordinatePairParseR
   return { ok: true, latitude: lat.value, longitude: lon.value };
 }
 
+function formatDecimalDegrees(
+  value: number,
+  separator: CoordinateDecimalSeparator,
+  fractionDigits = 6
+): string {
+  let text = value.toFixed(fractionDigits).replace(/\.?0+$/, '');
+  if (separator === 'comma') {
+    text = text.replace('.', ',');
+  }
+  return text;
+}
+
+function formatLatitudeDms(latitude: number): string {
+  const abs = Math.abs(latitude);
+  const degrees = Math.floor(abs);
+  const minutesTotal = (abs - degrees) * 60;
+  const minutes = Math.floor(minutesTotal);
+  const seconds = (minutesTotal - minutes) * 60;
+  const hemisphere = latitude >= 0 ? 'N' : 'S';
+  return `${degrees}°${String(minutes).padStart(2, '0')}'${seconds.toFixed(1)}" ${hemisphere}`;
+}
+
+function formatLongitudeDms(longitude: number): string {
+  const abs = Math.abs(longitude);
+  const degrees = Math.floor(abs);
+  const minutesTotal = (abs - degrees) * 60;
+  const minutes = Math.floor(minutesTotal);
+  const seconds = (minutesTotal - minutes) * 60;
+  const hemisphere = longitude >= 0 ? 'E' : 'W';
+  return `${degrees}°${String(minutes).padStart(2, '0')}'${seconds.toFixed(1)}" ${hemisphere}`;
+}
+
+/** Строка для поля ввода (всегда десятичные градусы). */
 export function formatCoordinatePairForInput(
   latitude: number | null,
-  longitude: number | null
+  longitude: number | null,
+  decimalSeparator: CoordinateDecimalSeparator = 'dot'
 ): string {
   if (!hasCoordinates(latitude, longitude)) {
     return '';
   }
-  return `${latitude}, ${longitude}`;
+
+  const latStr = formatDecimalDegrees(latitude as number, decimalSeparator);
+  const lonStr = formatDecimalDegrees(longitude as number, decimalSeparator);
+  const pairDelimiter = decimalSeparator === 'comma' ? '; ' : ', ';
+  return `${latStr}${pairDelimiter}${lonStr}`;
+}
+
+/** Отображение на карточках (десятичные или DMS, без изменения БД). */
+export function formatCoordinatesDisplayValue(
+  latitude: number,
+  longitude: number,
+  options: {
+    decimalSeparator: CoordinateDecimalSeparator;
+    displayFormat: CoordinateDisplayFormat;
+  }
+): string {
+  if (options.displayFormat === 'dms') {
+    return `${formatLatitudeDms(latitude)} ${formatLongitudeDms(longitude)}`;
+  }
+  const latStr = formatDecimalDegrees(latitude, options.decimalSeparator);
+  const lonStr = formatDecimalDegrees(longitude, options.decimalSeparator);
+  const pairDelimiter = options.decimalSeparator === 'comma' ? '; ' : ', ';
+  return `${latStr}${pairDelimiter}${lonStr}`;
+}
+
+export function getCoordinatePairPlaceholder(
+  decimalSeparator: CoordinateDecimalSeparator
+): string {
+  return decimalSeparator === 'comma'
+    ? translate('validation.coordsPairExampleComma')
+    : translate('validation.coordsPairExampleDot');
 }
 
 export function hasCoordinates(

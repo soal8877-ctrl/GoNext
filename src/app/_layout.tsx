@@ -1,5 +1,6 @@
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { CoordinatePreferencesProvider } from '@/coordinates/CoordinatePreferencesContext';
 import { DatabaseProvider } from '@/components/DatabaseProvider';
 import { RootNavigator } from '@/components/RootNavigator';
 import { I18nBootstrap } from '@/i18n/I18nBootstrap';
@@ -10,9 +11,11 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <I18nBootstrap>
         <AppThemeProvider>
-          <DatabaseProvider>
-            <RootNavigator />
-          </DatabaseProvider>
+          <CoordinatePreferencesProvider>
+            <DatabaseProvider>
+              <RootNavigator />
+            </DatabaseProvider>
+          </CoordinatePreferencesProvider>
         </AppThemeProvider>
       </I18nBootstrap>
     </SafeAreaProvider>

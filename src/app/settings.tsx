@@ -9,6 +9,7 @@ import { ScreenShell } from '@/components/ScreenShell';
 import { ThemePrimaryColorPicker } from '@/components/ThemePrimaryColorPicker';
 import { ScreenLoading } from '@/components/ScreenStatus';
 import { screenPadding } from '@/constants/screen';
+import { useCoordinatePreferences } from '@/coordinates/CoordinatePreferencesContext';
 import { useAppLanguage } from '@/i18n/useAppLanguage';
 import { listPlaces, listTrips } from '@/repositories';
 import { useThemePreference } from '@/theme/ThemePreferenceContext';
@@ -20,6 +21,12 @@ export default function SettingsScreen() {
   const { t } = useTranslation();
   const { language, setLanguage } = useAppLanguage();
   const { mode, setMode, primaryColorId, setPrimaryColorId } = useThemePreference();
+  const {
+    decimalSeparator,
+    displayFormat,
+    setDecimalSeparator,
+    setDisplayFormat,
+  } = useCoordinatePreferences();
   const [counts, setCounts] = useState<{ places: number; trips: number } | null>(null);
 
   useEffect(() => {
@@ -78,6 +85,49 @@ export default function SettingsScreen() {
                 mode === 'light' ? t('settings.backgroundLight') : t('settings.backgroundDark')
               }
               left={(props) => <List.Icon {...props} icon="image-outline" />}
+            />
+            <Divider />
+          </List.Section>
+          <List.Section>
+            <List.Subheader>{t('settings.coordsSection')}</List.Subheader>
+            <View style={styles.themeRow}>
+              <Text variant="labelLarge" style={styles.rowLabel}>
+                {t('settings.coordsDisplayTitle')}
+              </Text>
+              <SegmentedButtons
+                value={displayFormat}
+                onValueChange={(value) => {
+                  if (value === 'decimal' || value === 'dms') {
+                    setDisplayFormat(value);
+                  }
+                }}
+                buttons={[
+                  { value: 'decimal', label: t('settings.coordsDisplayDecimal') },
+                  { value: 'dms', label: t('settings.coordsDisplayDms') },
+                ]}
+              />
+            </View>
+            <View style={styles.themeRow}>
+              <Text variant="labelLarge" style={styles.rowLabel}>
+                {t('settings.coordsSepTitle')}
+              </Text>
+              <SegmentedButtons
+                value={decimalSeparator}
+                onValueChange={(value) => {
+                  if (value === 'dot' || value === 'comma') {
+                    setDecimalSeparator(value);
+                  }
+                }}
+                buttons={[
+                  { value: 'dot', label: t('settings.coordsSepDot') },
+                  { value: 'comma', label: t('settings.coordsSepComma') },
+                ]}
+              />
+            </View>
+            <List.Item
+              title={t('settings.coordsHintTitle')}
+              description={t('settings.coordsHint')}
+              left={(props) => <List.Icon {...props} icon="crosshairs-gps" />}
             />
             <Divider />
           </List.Section>

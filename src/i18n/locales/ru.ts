@@ -9,7 +9,7 @@ export default {
     noDescription: 'Нет описания',
     noDescriptionShort: 'Без описания',
     coordsUnset: 'Координаты не заданы',
-    coordsLine: 'Координаты: {{lat}}, {{lon}}',
+    coordsLine: 'Координаты: {{coords}}',
     placeFallback: 'Место',
     tripFallback: 'Поездка',
     recordMaybeDeleted: 'Возможно, запись была удалена.',
@@ -152,6 +152,16 @@ export default {
       'Сброс базы в MVP не предусмотрен. Для полной очистки — удалите данные Expo Go для этого проекта или переустановите dev-сборку.',
     langRu: 'Русский',
     langEn: 'English',
+    coordsSection: 'Координаты',
+    coordsDisplayTitle: 'Показ на экранах',
+    coordsDisplayDecimal: 'Десятичные',
+    coordsDisplayDms: 'Градусы (DMS)',
+    coordsSepTitle: 'Дробная часть при вводе',
+    coordsSepDot: 'Точка',
+    coordsSepComma: 'Запятая',
+    coordsHint:
+      'В базе всегда десятичные градусы. DMS — только отображение. При запятой в дробной части разделяйте широту и долготу точкой с запятой.',
+    coordsHintTitle: 'Справка',
   },
   colorPresets: {
     blue: 'Голубой',
@@ -213,8 +223,10 @@ export default {
     longitudeRange: 'Долгота: от -180 до 180.',
     coordsNeedTwo: 'Координаты: укажите два числа или оставьте поле пустым.',
     coordsNaN: 'Координаты должны быть числами.',
-    coordsPairExample:
-      'Введите широту и долготу через запятую, например: 55.744920, 37.604677',
+    coordsPairExampleDot: '55.744920, 37.604677',
+    coordsPairExampleComma: '55,744920; 37,604677',
+    coordsPairSemicolon:
+      'При десятичной запятой разделяйте широту и долготу «;» (пример в подсказке поля).',
   },
   errors: {
     placeReadFailed: 'Не удалось прочитать созданное место.',

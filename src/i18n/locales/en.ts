@@ -9,7 +9,7 @@ export default {
     noDescription: 'No description',
     noDescriptionShort: 'No description',
     coordsUnset: 'Coordinates not set',
-    coordsLine: 'Coordinates: {{lat}}, {{lon}}',
+    coordsLine: 'Coordinates: {{coords}}',
     placeFallback: 'Place',
     tripFallback: 'Trip',
     recordMaybeDeleted: 'The record may have been deleted.',
@@ -149,6 +149,16 @@ export default {
       'Database reset is not in MVP. To clear all data, remove Expo Go app data for this project or reinstall the dev build.',
     langRu: 'Русский',
     langEn: 'English',
+    coordsSection: 'Coordinates',
+    coordsDisplayTitle: 'On-screen display',
+    coordsDisplayDecimal: 'Decimal',
+    coordsDisplayDms: 'Degrees (DMS)',
+    coordsSepTitle: 'Decimal separator in forms',
+    coordsSepDot: 'Dot',
+    coordsSepComma: 'Comma',
+    coordsHint:
+      'Database always stores decimal degrees. DMS is display only. With a comma decimal, separate lat and lon with a semicolon.',
+    coordsHintTitle: 'Note',
   },
   colorPresets: {
     blue: 'Blue',
@@ -208,8 +218,10 @@ export default {
     longitudeRange: 'Longitude: from -180 to 180.',
     coordsNeedTwo: 'Coordinates: enter two numbers or leave empty.',
     coordsNaN: 'Coordinates must be numbers.',
-    coordsPairExample:
-      'Enter latitude and longitude separated by a comma, e.g. 55.744920, 37.604677',
+    coordsPairExampleDot: '55.744920, 37.604677',
+    coordsPairExampleComma: '55,744920; 37,604677',
+    coordsPairSemicolon:
+      'With a comma decimal, separate latitude and longitude with ";" (see field placeholder).',
   },
   errors: {
     placeReadFailed: 'Could not read created place.',
